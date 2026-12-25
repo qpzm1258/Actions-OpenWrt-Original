@@ -105,20 +105,6 @@ jobs:
     - name: Install feeds
       run: cd openwrt && ./scripts/feeds install -a
 
-    - name: Update uhttpd to patched version
-      working-directory: openwrt
-      run: |
-        makefile="package/network/services/uhttpd/Makefile"
-        test -f "$makefile"
-        sed -i \
-          -e 's/^PKG_SOURCE_DATE:=.*/PKG_SOURCE_DATE:=2026-11-05/' \
-          -e 's/^PKG_SOURCE_VERSION:=.*/PKG_SOURCE_VERSION:=93b05e0b65d91c23c5aa8fdde378df1f174ec71d/' \
-          -e 's/^PKG_MIRROR_HASH:=.*/PKG_MIRROR_HASH:=8305c6d4c63aa3c8f6471c55256a378dd9ee3b2898e0b3c096540ba4ec23f2db/' \
-          "$makefile"
-        grep -q '^PKG_SOURCE_DATE:=2026-11-05$' "$makefile"
-        grep -q '^PKG_SOURCE_VERSION:=93b05e0b65d91c23c5aa8fdde378df1f174ec71d$' "$makefile"
-        grep -q '^PKG_MIRROR_HASH:=8305c6d4c63aa3c8f6471c55256a378dd9ee3b2898e0b3c096540ba4ec23f2db$' "$makefile"
-
     - name: Load custom configuration
       run: |
         [ -e files ] && mv files openwrt/files
