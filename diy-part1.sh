@@ -15,7 +15,6 @@
 sed -i "/helloworld/d" "feeds.conf.default"
 # Add a feed source
 # echo 'src-git helloworld https://github.com/fw876/helloworld' >>feeds.conf.default
-echo 'src-git passwallPKG https://github.com/xiaorouji/openwrt-passwall-packages' >>feeds.conf.default
 # echo 'src-git passwall https://github.com/xiaorouji/openwrt-passwall' >>feeds.conf.default
 # echo 'src-git passwall2 https://github.com/xiaorouji/openwrt-passwall2' >>feeds.conf.default
 
@@ -48,8 +47,13 @@ git clone https://github.com/fw876/helloworld package/helloworld --depth=1
 # rm -rf package/openwrt-packages/luci-app-ssr-plus && svn co https://github.com/fw876/helloworld package/openwrt-packages/helloworld
 
 # 添加passwall依赖库
-git clone https://github.com/xiaorouji/openwrt-passwall package/openwrt-passwall --depth=1
-git clone https://github.com/xiaorouji/openwrt-passwall2 package/openwrt-passwall2 --depth=1
+# 移除 openwrt feeds 自带的核心库
+rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocks-libev,shadowsocks-rust,shadowsocksr-libev,simple-obfs,tcping,trojan-plus,tuic-client,v2ray-plugin,xray-plugin,geoview,shadow-tls}
+git clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages package/passwall-packages --depth=1
+
+# 移除 feeds 中旧版 Passwall
+rm -rf feeds/luci/applications/luci-app-passwall
+git clone https://github.com/Openwrt-Passwall/openwrt-passwall package/passwall-luci --depth=1
 # git clone https://github.com/kenzok8/small package/small
 # svn co https://github.com/xiaorouji/openwrt-package/trunk/package package/small
 
@@ -199,13 +203,15 @@ EOF
 # Passwall插件:
 cat >> .config <<EOF
 CONFIG_PACKAGE_luci-app-passwall=y
-# CONFIG_PACKAGE_luci-app-passwall2=y #Passwall2
+CONFIG_PACKAGE_luci-app-passwall2=y #Passwall2
 CONFIG_PACKAGE_luci-app-passwall_Iptables_Transparent_Proxy=y
-CONFIG_PACKAGE_luci-app-passwall_Iptables_Transparent_Proxy=y
+# CONFIG_PACKAGE_luci-app-passwall_Nftables_Transparent_Proxy=y
 CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Haproxy=y
 CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Hysteria=y
 CONFIG_PACKAGE_luci-app-passwall_INCLUDE_NaiveProxy=y
 CONFIG_PACKAGE_luci-app-passwall_INCLUDE_V2ray_Geodata=y
+CONFIG_PACKAGE_iptables-mod-socket=y
+CONFIG_PACKAGE_iptables-mod-iprange=y
 # CONFIG_PACKAGE_luci-app-passwall_INCLUDE_ipt2socks=y
 # CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Shadowsocks=y
 # CONFIG_PACKAGE_luci-app-passwall_INCLUDE_ShadowsocksR=y
@@ -223,7 +229,7 @@ CONFIG_PACKAGE_luci-app-passwall_INCLUDE_V2ray_Geodata=y
 # CONFIG_PACKAGE_https-dns-proxy=y
 # CONFIG_PACKAGE_kcptun-client=y
 # CONFIG_PACKAGE_chinadns-ng=y
-CONFIG_PACKAGE_hysteria=y
+# CONFIG_PACKAGE_hysteria=y
 # CONFIG_PACKAGE_v2ray=y
 # CONFIG_PACKAGE_v2ray-plugin=y
 # CONFIG_PACKAGE_simple-obfs=y
@@ -231,7 +237,7 @@ CONFIG_PACKAGE_hysteria=y
 # CONFIG_PACKAGE_trojan-go=y
 # CONFIG_PACKAGE_brook=y
 # CONFIG_PACKAGE_ssocks=y
-CONFIG_PACKAGE_naiveproxy=y
+# CONFIG_PACKAGE_naiveproxy=y
 # CONFIG_PACKAGE_ipt2socks=y
 # CONFIG_PACKAGE_shadowsocks-libev-config=y
 # CONFIG_PACKAGE_shadowsocks-libev-ss-local=y
@@ -285,6 +291,8 @@ CONFIG_PACKAGE_kmod-usb-printer=y
 # CONFIG_PACKAGE_luci-app-music-remote-center is not set #PCHiFi数字转盘遥控
 # CONFIG_PACKAGE_luci-app-usb-printer is not set #USB打印机
 # CONFIG_PACKAGE_luci-app-sqm is not set #SQM智能队列管理
+CONFIG_PACKAGE_luci-proto-wireguard=y
+CONFIG_PACKAGE_qrencode=y
 # 
 # DDNS插件
 #
@@ -350,6 +358,15 @@ CONFIG_PACKAGE_losetup=y
 CONFIG_PACKAGE_blkid=y
 CONFIG_PACKAGE_f2fs-tools=y
 CONFIG_PACKAGE_tree=y
+EOF
+
+# MT7922:
+cat >> .config <<EOF
+CONFIG_PACKAGE_kmod-mt7921e=y
+CONFIG_PACKAGE_kmod-mt7922-firmware=y
+CONFIG_PACKAGE_hostapd=y
+CONFIG_PACKAGE_iw=y
+CONFIG_PACKAGE_wireless-tools=y
 EOF
 
 # 其他软件包:
