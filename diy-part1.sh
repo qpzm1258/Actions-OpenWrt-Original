@@ -35,6 +35,11 @@ rm -rf lede
 cd openwrt
 
 git clone https://github.com/DokiDuck/luci-app-vlmcsd package/luci-app-vlmcsd --depth=1
+sed -i \
+	-e 's/^PKG_VERSION:=.*/PKG_VERSION:=1113/' \
+	-e 's@^PKG_SOURCE_URL:=.*@PKG_SOURCE_URL:=https://codeload.github.com/Wind4/vlmcsd/tar.gz/svn1113?@' \
+	-e 's/^PKG_SOURCE:=.*/PKG_SOURCE:=vlmcsd-svn1113.tar.gz/' \
+	package/luci-app-vlmcsd/vlmcsd/Makefile
 git clone https://github.com/rufengsuixing/luci-app-syncdial  package/luci-app-syncdial --depth=1
 
 # 替换更新默认argon主题
